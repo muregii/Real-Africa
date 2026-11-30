@@ -24,6 +24,7 @@ import AdminUsers from "../admin/AdminUsers";
 import { CoursesPage, CoursePlayerPage } from "./pages/get-mentored";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
+import WriterPortal, { WriterEditorialDesk } from "./pages/WriterPortal";
 
 
 
@@ -99,6 +100,7 @@ function App() {
           <Route path="/interviews" element={<InterviewPage />} />
           <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/articles/freelance-story-contributor" element={<FreelanceStoryContributor />} />
+          <Route path="/writer-portal" element={<ProtectedRoute><WriterPortal /></ProtectedRoute>} />
           <Route path="/communities" element={<Communities />} />
           <Route path="/opportunities" element={<Categories />} />
           <Route path="/featured-ceos" element={<FeaturedCEOs />} />
@@ -124,6 +126,7 @@ function App() {
           >
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
+            <Route path="writers" element={<WriterEditorialDesk />} />
           </Route>
           </Routes>
         </MainLayout>

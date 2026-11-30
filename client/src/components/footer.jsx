@@ -1,11 +1,9 @@
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FaTwitter, FaInstagram, FaLinkedin, FaYoutube, FaTiktok } from "react-icons/fa";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "../lib/supabase";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+const hasSupabaseConfig = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 const Footer = () => {
   const [subscribed, setSubscribed] = useState(false);
@@ -25,7 +23,7 @@ const Footer = () => {
     }
     lastSubmitRef.current = now;
 
-    if (!supabase) {
+    if (!hasSupabaseConfig) {
       setErrorMsg("Supabase is not configured.");
       return;
     }

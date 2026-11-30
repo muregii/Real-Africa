@@ -46,7 +46,7 @@ export default function AccountMenu() {
           position: absolute;
           top: calc(100% + 10px);
           right: 0;
-          width: 280px;
+          width: min(320px, calc(100vw - 24px));
           background: #ffffff;
           border-radius: 16px;
           box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
@@ -118,6 +118,10 @@ export default function AccountMenu() {
         .account-menu__link:hover {
           background: #f8fafc;
           color: #1f2230;
+        }
+
+        .account-menu__link--recommend {
+          font-size: 12.5px;
         }
 
         .account-menu__link svg {
@@ -227,6 +231,14 @@ export default function AccountMenu() {
                 <line x1="6" y1="16" x2="10" y2="16"/>
               </svg>
               Saved Articles
+            </button>
+
+            <button className="account-menu__link account-menu__link--recommend" onClick={() => { navigate("/writer-portal"); setOpen(false); }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" />
+                <path d="M4 4.5v17M8 7h8M8 11h8M8 15h5" />
+              </svg>
+              Recommend someone to get covered
             </button>
           </div>
 

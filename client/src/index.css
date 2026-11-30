@@ -5595,6 +5595,24 @@ body {
   margin-bottom: 18px;
 }
 
+/* Keep auth content clear of the fixed site navigation, including tall forms. */
+.auth-container {
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: flex-start;
+  padding: calc(var(--navbar-height, 72px) + 32px) 24px 32px;
+}
+
+@media (max-width: 640px) {
+  .auth-container {
+    padding: calc(var(--navbar-height, 60px) + 20px) 16px 24px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+}
+
 .auth-divider::before,
 .auth-divider::after {
   content: "";
