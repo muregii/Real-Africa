@@ -465,7 +465,12 @@ const Categories = () => {
               Rolling call · Pitch and write in your preferred language · Byline and portfolio use
             </p>
             <div className="opps-card__actions">
-              <Link to="/writer-portal">Submit a proposal</Link>
+              <Link
+                to="/writer-portal"
+                onClick={() => window.scrollTo(0, 0)}
+              >
+                Submit a proposal
+              </Link>
               <Link to="/articles/freelance-story-contributor">Read the full opportunity</Link>
             </div>
           </article>

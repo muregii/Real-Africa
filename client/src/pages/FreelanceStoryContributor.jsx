@@ -25,7 +25,11 @@ export default function FreelanceStoryContributor() {
             founders whose work deserves a closer look. We are looking for the
             story you cannot stop thinking about, and the reason it matters now.
           </p>
-          <Link className="story-contributor__button" to="/writer-portal">
+          <Link
+            className="story-contributor__button"
+            to="/writer-portal"
+            onClick={() => window.scrollTo(0, 0)}
+          >
             Submit a story proposal
           </Link>
         </header>
@@ -97,7 +101,11 @@ export default function FreelanceStoryContributor() {
               over the 150 word limit will be rejected. Applications are open
               on a rolling basis.
             </p>
-            <Link className="story-contributor__button" to="/writer-portal">
+            <Link
+              className="story-contributor__button"
+              to="/writer-portal"
+              onClick={() => window.scrollTo(0, 0)}
+            >
               Submit your proposal
             </Link>
           </section>
