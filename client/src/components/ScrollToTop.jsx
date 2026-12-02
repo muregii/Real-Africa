@@ -2,12 +2,12 @@ import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 const ScrollToTop = () => {
-  const { pathname } = useLocation();
+  const location = useLocation();
 
   useLayoutEffect(() => {
-    // This runs AFTER navigation and beats browser restoration
+    // Reset on every navigation, including a new entry for the same path.
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [location.key]);
 
   return null;
 };
