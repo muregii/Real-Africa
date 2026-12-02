@@ -233,7 +233,14 @@ export default function AccountMenu() {
               Saved Articles
             </button>
 
-            <button className="account-menu__link account-menu__link--recommend" onClick={() => { navigate("/writer-portal"); setOpen(false); }}>
+            <button
+              className="account-menu__link account-menu__link--recommend"
+              onClick={() => {
+                window.scrollTo(0, 0);
+                navigate("/writer-portal");
+                setOpen(false);
+              }}
+            >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" />
                 <path d="M4 4.5v17M8 7h8M8 11h8M8 15h5" />
