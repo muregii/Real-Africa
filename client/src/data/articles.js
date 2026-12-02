@@ -2,7 +2,7 @@ export const articles = [
   {
     slug: "the-sleeping-giant-africa-food-imports",
     title: "The Sleeping Giant: Why Africa Imports Food It Could Grow Itself",
-    author: "The Real Africa",
+    author: "Chilson Mbehero",
     date: "November 21, 2026",
     heroImage: "/assets/sleeping-giant-farmer.jpg",
     heroShape: "banner",
