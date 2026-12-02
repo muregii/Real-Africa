@@ -465,9 +465,7 @@ const Categories = () => {
               Rolling call · Pitch and write in your preferred language · Byline and portfolio use
             </p>
             <div className="opps-card__actions">
-              <a href="https://forms.gle/8ne2SfFkss36xSq9A" target="_blank" rel="noopener noreferrer">
-                Submit a proposal ↗
-              </a>
+              <Link to="/writer-portal">Submit a proposal</Link>
               <Link to="/articles/freelance-story-contributor">Read the full opportunity</Link>
             </div>
           </article>

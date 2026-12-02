@@ -2,8 +2,6 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import "./freelance-story-contributor.css";
 
-const APPLICATION_URL = "https://forms.gle/8ne2SfFkss36xSq9A";
-
 export default function FreelanceStoryContributor() {
   useEffect(() => {
     const previousTitle = document.title;
@@ -27,9 +25,9 @@ export default function FreelanceStoryContributor() {
             founders whose work deserves a closer look. We are looking for the
             story you cannot stop thinking about, and the reason it matters now.
           </p>
-          <a className="story-contributor__button" href={APPLICATION_URL} target="_blank" rel="noopener noreferrer">
-            Submit a story proposal <span aria-hidden="true">↗</span>
-          </a>
+          <Link className="story-contributor__button" to="/writer-portal">
+            Submit a story proposal
+          </Link>
         </header>
 
         <div className="story-contributor__body">
@@ -99,9 +97,9 @@ export default function FreelanceStoryContributor() {
               over the 150 word limit will be rejected. Applications are open
               on a rolling basis.
             </p>
-            <a className="story-contributor__button" href={APPLICATION_URL} target="_blank" rel="noopener noreferrer">
-              Submit your proposal <span aria-hidden="true">↗</span>
-            </a>
+            <Link className="story-contributor__button" to="/writer-portal">
+              Submit your proposal
+            </Link>
           </section>
         </div>
       </article>
