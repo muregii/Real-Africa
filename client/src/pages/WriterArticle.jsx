@@ -4,6 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/authContext";
+import { articleBodyForDisplay } from "../lib/articleBody";
 import "./writer-article.css";
 
 const FIELDS = ["byline", "title", "summary", "body", "hero_image_path", "hero_image_alt", "hero_image_credit", "source_notes"];
@@ -18,7 +19,7 @@ function ArticlePreview({ article }) {
     <p className="article-preview__byline">By {article.byline || "Contributor"}</p>
     <p className="article-preview__summary">{article.summary}</p>
     {article.hero_image_path && <figure><img src={imageUrl(article.hero_image_path)} alt={article.hero_image_alt} /><figcaption>{article.hero_image_credit}</figcaption></figure>}
-    <div className="article-preview__body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{article.body || "Your article preview will appear here."}</ReactMarkdown></div>
+    <div className="article-preview__body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{articleBodyForDisplay(article.body) || "Your article preview will appear here."}</ReactMarkdown></div>
   </div>;
 }
 
@@ -140,7 +141,7 @@ export default function WriterArticle() {
       <label htmlFor="article-byline">Byline</label><input id="article-byline" name="byline" maxLength={120} autoComplete="name" value={form.byline} onChange={(event) => setForm({ ...form, byline: event.target.value })} disabled={!editable || busy} />
       <label htmlFor="article-title">Headline</label><input id="article-title" name="title" maxLength={180} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} disabled={!editable || busy} />
       <label htmlFor="article-summary">Summary</label><textarea id="article-summary" name="summary" maxLength={400} rows={3} value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} disabled={!editable || busy} />
-      <label htmlFor="article-body">Article body</label><p className="article-field-hint" id="article-body-hint">Use Markdown for headings, links and lists. Add source links in the article where readers need them.</p><textarea id="article-body" name="body" rows={18} aria-describedby="article-body-hint" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} disabled={!editable || busy} />
+      <label htmlFor="article-body">Article body</label><p className="article-field-hint" id="article-body-hint">Press Enter to start a new paragraph. For a section heading, type ## followed by a space and the heading. Add source links where readers need them.</p><textarea id="article-body" name="body" rows={18} aria-describedby="article-body-hint" value={form.body} onChange={(event) => setForm({ ...form, body: event.target.value })} disabled={!editable || busy} />
       <label htmlFor="article-image">Hero image (optional)</label><input id="article-image" name="hero_image" type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadImage} disabled={!editable || busy} />
       {form.hero_image_path && <p className="article-field-hint">Image uploaded. <a href={imageUrl(form.hero_image_path)} target="_blank" rel="noopener noreferrer">View image</a></p>}
       <label htmlFor="article-image-alt">Image description</label><input id="article-image-alt" name="hero_image_alt" maxLength={250} value={form.hero_image_alt} onChange={(event) => setForm({ ...form, hero_image_alt: event.target.value })} disabled={!editable || busy} />
