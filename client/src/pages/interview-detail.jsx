@@ -6,6 +6,7 @@ import { ARTICLE_VIEW_SLUGS, recordArticleRead } from "../lib/articleViews";
 import ArticleReadCount from "../components/ArticleReadCount";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { articleBodyForDisplay } from "../lib/articleBody";
 import { getPublishedArticle } from "../lib/publishedArticles";
 
 class MarkdownErrorBoundary extends React.Component {
@@ -178,7 +179,7 @@ const InterviewSelect = () => {
               br: () => <br />,
             }}
           >
-            {typeof interview.body === "string" ? interview.body : ""}
+            {!staticArticle ? articleBodyForDisplay(interview.body) : typeof interview.body === "string" ? interview.body : ""}
           </ReactMarkdown>
         </article>
       </MarkdownErrorBoundary>
