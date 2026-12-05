@@ -129,6 +129,7 @@ function WriterPortal() {
   const [draftExists, setDraftExists] = useState(false);
   const [draftStatus, setDraftStatus] = useState("loading");
   const [draftError, setDraftError] = useState("");
+  const [manuscriptsBySubmission, setManuscriptsBySubmission] = useState({});
 
   useEffect(() => {
     const accountName = profile?.full_name || profile?.display_name || user?.user_metadata?.full_name || user?.user_metadata?.name;
@@ -184,6 +185,13 @@ function WriterPortal() {
 
   useEffect(() => { loadStories(); }, [loadStories]);
   useEffect(() => { loadDraft(); }, [loadDraft]);
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let active = true;
+    supabase.from("writer_article_manuscripts").select("id,submission_id,status").eq("writer_id", user.id)
+      .then(({ data }) => { if (active) setManuscriptsBySubmission(Object.fromEntries((data || []).map((item) => [item.submission_id, item]))); });
+    return () => { active = false; };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!draftReady || !draftCloudAvailable || !user?.id) return undefined;
@@ -402,7 +410,7 @@ function WriterPortal() {
         {!loadError && !loading && stories.length === 0 && !showForm && !draftExists && <div className="writer-empty"><div className="empty-icon"><Search size={22} /></div><h3>Your next great story is out there</h3><p>Start with a founder and a hook worth investigating. We’ll take it from there together.</p><button className="writer-secondary" onClick={() => { setCurrentStep(0); setShowForm(true); }}><Plus size={16} /> Recommend someone to get covered</button></div>}
         {!loading && stories.length > 0 && <div className="writer-story-list">{stories.map((story) => <article className="writer-story" key={story.id}>
           <span className="story-avatar">{(story.company_name || story.founder_name)?.[0]?.toUpperCase() || "R"}</span>
-          <div className="story-main"><div className="story-title-row"><h3>{story.company_name || story.founder_name || "Founder recommendation"}</h3><StatusPill status={story.public_status} /></div><p>{story.company_name && `${story.founder_name} · `}{story.pitch_proposal || story.story_angle}</p><span className="story-updated">Updated {new Date(story.updated_at || story.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span><StoryProgress status={story.public_status} /></div>
+          <div className="story-main"><div className="story-title-row"><h3>{story.company_name || story.founder_name || "Founder recommendation"}</h3><StatusPill status={story.public_status} /></div><p>{story.company_name && `${story.founder_name} · `}{story.pitch_proposal || story.story_angle}</p><span className="story-updated">Updated {new Date(story.updated_at || story.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span><StoryProgress status={story.public_status} />{(["approved", "writing", "fact_check", "scheduled"].includes(story.public_status) || manuscriptsBySubmission[story.id]) && <Link className="writer-article-link" to={`/writer-portal/articles/${story.id}`}>{manuscriptsBySubmission[story.id]?.status === "submitted" ? "View submitted article" : manuscriptsBySubmission[story.id]?.status === "published" ? "View article record" : manuscriptsBySubmission[story.id] ? "Continue article" : "Write article"}</Link>}</div>
           <div className="story-fee"><small>ASSIGNMENT FEE</small><strong>{story.agreed_fee_kes ? formatMoney(story.agreed_fee_kes) : "Set after approval"}</strong><span>{story.payout_paid_at ? "Paid" : ["published", "payout_processing"].includes(story.public_status) ? "Due after publication" : story.is_qualified ? "Qualified company" : "Confirmed on approval"}</span></div>
         </article>)}</div>}
       </section>
@@ -421,6 +429,7 @@ const ADMIN_STATUSES = PUBLIC_STAGES.map((status) => [status, STATUS_LABELS[stat
 
 export function WriterEditorialDesk() {
   const [stories, setStories] = useState([]);
+  const [manuscriptsBySubmission, setManuscriptsBySubmission] = useState({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -469,8 +478,15 @@ export function WriterEditorialDesk() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    supabase.from("writer_article_manuscripts").select("id,submission_id,status,version,title")
+      .then(({ data }) => { if (active) setManuscriptsBySubmission(Object.fromEntries((data || []).map((item) => [item.submission_id, item]))); });
+    return () => { active = false; };
+  }, []);
   const visible = stories.filter((story) => (filter === "all" || story.public_status === filter) &&
     `${story.company_name} ${story.founder_name} ${story.profiles?.full_name || ""}`.toLowerCase().includes(search.toLowerCase()));
+  const reviewQueue = Object.values(manuscriptsBySubmission).filter((item) => item.status === "submitted");
 
   const changeStatus = async (story, public_status) => {
     setSavingId(story.id);
@@ -493,11 +509,12 @@ export function WriterEditorialDesk() {
   return <main className="editorial-desk"><div className="desk-shell">
     <header className="desk-top"><Link to="/writer-portal" className="desk-brand"><span className="writer-brand-mark">R</span> EDITORIAL DESK</Link><Link to="/writer-portal">Back to writer view</Link></header>
     <div className="desk-heading"><p className="writer-kicker"><ShieldCheck size={15} /> INTERNAL · THE REAL AFRICA TEAM</p><h1>Editorial desk</h1><p>Review pitches, move assignments through the shared editorial stages, and record team-only follow-up.</p></div>
+    {reviewQueue.length > 0 && <section className="desk-review-queue"><h2>Articles awaiting your approval</h2>{reviewQueue.map((item) => <p key={item.id}><Link to={`/admin/writers/articles/${item.id}`}>{item.title || "Untitled article"} · submission {item.version}</Link></p>)}</section>}
     <div className="desk-toolbar"><div className="desk-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search founder, company, writer" /></div><select value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">All stages</option>{ADMIN_STATUSES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
     {message && <div className="desk-message" role="status"><span>{message}</span>{loadError && <button type="button" className="desk-retry" onClick={load}>Retry</button>}</div>}
     {loading ? <p className="desk-loading">Loading submissions…</p> : <div className="desk-list">{visible.map((story) => <article className="desk-card" key={story.id}>
       <div className="desk-card-head"><div><span className="writer-kicker">{story.writer_name || "Contributor"}</span><h2>{story.company_name || "Founder recommendation"} <small>· {story.founder_name}</small></h2></div><StatusPill status={story.public_status} /></div>
-      <p className="desk-angle">{story.pitch_proposal || story.story_angle}</p>{story.evidence_note && <p className="desk-angle"><strong>Estimate source:</strong> {story.evidence_note}</p>}{story.additional_comments && <p className="desk-angle"><strong>Additional comments:</strong> {story.additional_comments}</p>}<div className="desk-evidence"><span>{BUSINESS_SIZE_LABELS[story.business_size_band] || story.evidence_type}{story.evidence_type ? ` · ${story.evidence_type}` : ""}{!story.business_size_band && story.evidence_amount_usd ? ` · $${Number(story.evidence_amount_usd).toLocaleString("en-US")}` : ""}</span>{story.evidence_url && <a href={story.evidence_url} target="_blank" rel="noreferrer">Evidence source</a>}<span>Fee: {story.agreed_fee_kes ? formatMoney(story.agreed_fee_kes) : "Not set"}</span></div>
+      <p className="desk-angle">{story.pitch_proposal || story.story_angle}</p>{manuscriptsBySubmission[story.id] && <p><Link className="writer-article-link" to={`/admin/writers/articles/${manuscriptsBySubmission[story.id].id}`}>{manuscriptsBySubmission[story.id].status === "submitted" ? "Review submitted article" : `View article · ${manuscriptsBySubmission[story.id].status.replaceAll("_", " ")}`}</Link></p>}{story.evidence_note && <p className="desk-angle"><strong>Estimate source:</strong> {story.evidence_note}</p>}{story.additional_comments && <p className="desk-angle"><strong>Additional comments:</strong> {story.additional_comments}</p>}<div className="desk-evidence"><span>{BUSINESS_SIZE_LABELS[story.business_size_band] || story.evidence_type}{story.evidence_type ? ` · ${story.evidence_type}` : ""}{!story.business_size_band && story.evidence_amount_usd ? ` · $${Number(story.evidence_amount_usd).toLocaleString("en-US")}` : ""}</span>{story.evidence_url && <a href={story.evidence_url} target="_blank" rel="noreferrer">Evidence source</a>}<span>Fee: {story.agreed_fee_kes ? formatMoney(story.agreed_fee_kes) : "Not set"}</span></div>
       <div className="desk-controls"><label>Writer-visible status<select value={story.public_status} onChange={(event) => changeStatus(story, event.target.value)} disabled={savingId === story.id}>{ADMIN_STATUSES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label><label>Confirmed qualification<select value={story.is_qualified == null ? "pending" : story.is_qualified ? "yes" : "no"} onChange={(event) => { const value = event.target.value; const is_qualified = value === "pending" ? null : value === "yes"; const agreed_fee_kes = story.public_status === "approved" && value !== "pending" ? (is_qualified ? 1000 : 500) : story.agreed_fee_kes; supabase.from("writer_story_submissions").update({ is_qualified, agreed_fee_kes }).eq("id", story.id).then(({ error }) => { setMessage(error ? "Couldn’t update company qualification." : "Company qualification saved."); if (!error) load(); }); }}><option value="pending">Needs confirmation</option><option value="yes">Qualified · KES 1,000</option><option value="no">Not qualified · KES 500</option></select></label></div>
       <details className="desk-internal"><summary><ChevronDown size={15} /> Team follow-up log <span>Hidden from writer</span></summary><InternalLog story={story} onSave={updateOps} /></details>
     </article>)}{!visible.length && <div className="desk-empty"><h2>No pitches in this view</h2><p>New writer submissions will appear here.</p></div>}</div>}

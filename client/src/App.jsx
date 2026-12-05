@@ -25,6 +25,7 @@ import { CoursesPage, CoursePlayerPage } from "./pages/get-mentored";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import WriterPortal, { WriterEditorialDesk } from "./pages/WriterPortal";
+import WriterArticle, { ArticleReview } from "./pages/WriterArticle";
 
 
 
@@ -46,12 +47,13 @@ function App() {
 
   const AdminRoute = ({ children }) => {
     const { user, profile, loading } = useAuth();
+    const location = useLocation();
     if (loading && !user) {
       return <LoadingSpinner message="Checking access..." />;
     }
 
     if (!user) {
-      return <Navigate to="/auth" replace />;
+      return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
     }
 
     if (!profile || profile.role?.toLowerCase() !== "admin") {
@@ -101,6 +103,7 @@ function App() {
           <Route path="/articles" element={<ArticlesPage />} />
           <Route path="/articles/freelance-story-contributor" element={<FreelanceStoryContributor />} />
           <Route path="/writer-portal" element={<ProtectedRoute><WriterPortal /></ProtectedRoute>} />
+          <Route path="/writer-portal/articles/:submissionId" element={<ProtectedRoute><WriterArticle /></ProtectedRoute>} />
           <Route path="/communities" element={<Communities />} />
           <Route path="/opportunities" element={<Categories />} />
           <Route path="/featured-ceos" element={<FeaturedCEOs />} />
@@ -127,6 +130,7 @@ function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<AdminUsers />} />
             <Route path="writers" element={<WriterEditorialDesk />} />
+            <Route path="writers/articles/:manuscriptId" element={<ArticleReview />} />
           </Route>
           </Routes>
         </MainLayout>
