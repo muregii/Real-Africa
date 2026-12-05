@@ -4,6 +4,7 @@ import { interviews } from "../data/interviews";
 import { articles as newArticles } from "../data/articles";
 import { getArticleViewCounts } from "../lib/articleViews";
 import ArticleReadCount from "../components/ArticleReadCount";
+import { getPublishedArticles } from "../lib/publishedArticles";
 
 const ARTICLE_SLUGS = [
   "what-bigs-1-5-million-raise-means-for-africa",
@@ -12,17 +13,29 @@ const ARTICLE_SLUGS = [
   "curiosity-to-inclusion-elly-savatia",
   "navigating-borders-g-o-ouma",
 ];
-const articles = [
+const staticArticles = [
   ...newArticles,
   ...ARTICLE_SLUGS.map(s => interviews.find(i => i.slug === s)).filter(Boolean),
 ];
 
 export default function Articles() {
   const [viewCounts, setViewCounts] = useState({});
+  const [publishedArticles, setPublishedArticles] = useState([]);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getArticleViewCounts(articles.map((item) => item.slug))
+    getPublishedArticles()
+      .then((items) => { if (active) setPublishedArticles(items); })
+      .catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
+  }, []);
+
+  const articles = [...publishedArticles, ...staticArticles];
+
+  useEffect(() => {
+    let active = true;
+    getArticleViewCounts(staticArticles.map((item) => item.slug))
       .then((counts) => { if (active) setViewCounts(counts); })
       .catch(() => {});
     return () => { active = false; };
@@ -97,6 +110,17 @@ export default function Articles() {
           height: 100%;
           object-fit: cover;
           transition: transform 0.4s ease;
+        }
+
+        .gallery-card__image-fallback {
+          display: grid;
+          place-items: center;
+          width: 100%;
+          height: 100%;
+          background: #28273b;
+          color: #f6e7c2;
+          font-weight: 700;
+          letter-spacing: .14em;
         }
 
         .gallery-card:hover .gallery-card__img-wrap img {
@@ -188,6 +212,7 @@ export default function Articles() {
       </div>
 
       <div className="gallery-grid">
+        {loadError && <p role="status">New articles are temporarily unavailable. Please try again later.</p>}
         <Link
           to="/articles/freelance-story-contributor"
           className="gallery-card"
@@ -214,7 +239,7 @@ export default function Articles() {
             className="gallery-card"
           >
             <div className="gallery-card__img-wrap">
-              <img src={item.heroImage} alt={item.title} loading="lazy" />
+              {item.heroImage ? <img src={item.heroImage} alt={item.heroImageAlt || item.title} loading="lazy" /> : <span className="gallery-card__image-fallback">THE REAL AFRICA</span>}
               <div className="gallery-card__badge">Article</div>
             </div>
 

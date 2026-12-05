@@ -6,6 +6,7 @@ import { ARTICLE_VIEW_SLUGS, recordArticleRead } from "../lib/articleViews";
 import ArticleReadCount from "../components/ArticleReadCount";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { getPublishedArticle } from "../lib/publishedArticles";
 
 class MarkdownErrorBoundary extends React.Component {
   constructor(props) {
@@ -38,8 +39,24 @@ class MarkdownErrorBoundary extends React.Component {
 const InterviewSelect = () => {
   const { slug } = useParams();
   const location = useLocation();
-  const interview = [...interviews, ...newArticles].find((item) => item.slug === slug);
+  const staticArticle = [...interviews, ...newArticles].find((item) => item.slug === slug);
+  const [publishedArticle, setPublishedArticle] = useState(null);
+  const [articleLoading, setArticleLoading] = useState(!staticArticle);
+  const [lookedUpSlug, setLookedUpSlug] = useState(null);
+  const interview = staticArticle || (publishedArticle?.slug === slug ? publishedArticle : null);
   const [viewCount, setViewCount] = useState(null);
+
+  useEffect(() => {
+    if (staticArticle || !location.pathname.startsWith("/articles/")) return undefined;
+    let active = true;
+    setArticleLoading(true);
+    setPublishedArticle(null);
+    getPublishedArticle(slug)
+      .then((article) => { if (active) setPublishedArticle(article); })
+      .catch(() => { if (active) setPublishedArticle(null); })
+      .finally(() => { if (active) { setLookedUpSlug(slug); setArticleLoading(false); } });
+    return () => { active = false; };
+  }, [slug, staticArticle, location.pathname]);
 
   useEffect(() => {
     let active = true;
@@ -51,6 +68,8 @@ const InterviewSelect = () => {
     }
     return () => { active = false; };
   }, [slug, location.pathname]);
+
+  if (!interview && (articleLoading || lookedUpSlug !== slug)) return <main className="interview-detail"><p role="status">Loading article…</p></main>;
 
   if (!interview) {
     return (
@@ -116,13 +135,13 @@ const InterviewSelect = () => {
       </header>
 
       {/* Contained Hero Image */}
-      <div
+      {interview.heroImage && <div
         className={`interview-hero${
           interview.heroShape === "banner" ? " interview-hero--banner" : ""
         }`}
       >
         <img src={interview.heroImage} alt={interview.heroImageAlt || interview.title} />
-      </div>
+      </div>}
       {interview.heroImageCredit && (
         <p
           style={{
@@ -134,7 +153,7 @@ const InterviewSelect = () => {
             color: "#6b7280",
           }}
         >
-          Photo: <a href={interview.heroImageCreditUrl} target="_blank" rel="noopener noreferrer">{interview.heroImageCredit}</a>
+          Image: {interview.heroImageCreditUrl ? <a href={interview.heroImageCreditUrl} target="_blank" rel="noopener noreferrer">{interview.heroImageCredit}</a> : interview.heroImageCredit}
         </p>
       )}
 
