@@ -1,14 +1,24 @@
 import { supabase } from "./supabase";
+import { articles } from "../data/articles";
 
 const pendingReads = new Map();
 
-export const ARTICLE_VIEW_SLUGS = [
+// Interviews that are also listed on the Articles page.
+export const INTERVIEW_ARTICLE_SLUGS = [
   "what-bigs-1-5-million-raise-means-for-africa",
   "scale-leadership-peter-nduati",
   "climate-innovation-uzoma-ayogu",
   "curiosity-to-inclusion-elly-savatia",
   "navigating-borders-g-o-ouma",
-  "the-sleeping-giant-africa-food-imports",
+];
+
+// Articles bundled with the site. Articles published from the writer portal are
+// counted too; the database accepts those because they are in published_articles.
+// A new article added to data/articles.js is counted automatically here, but its
+// slug must also be added to record_article_read in the database.
+export const ARTICLE_VIEW_SLUGS = [
+  ...articles.map((article) => article.slug),
+  ...INTERVIEW_ARTICLE_SLUGS,
 ];
 
 export async function getArticleViewCounts(slugs) {

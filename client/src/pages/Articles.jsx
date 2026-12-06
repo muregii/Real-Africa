@@ -2,20 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { interviews } from "../data/interviews";
 import { articles as newArticles } from "../data/articles";
-import { getArticleViewCounts } from "../lib/articleViews";
+import { getArticleViewCounts, INTERVIEW_ARTICLE_SLUGS } from "../lib/articleViews";
 import ArticleReadCount from "../components/ArticleReadCount";
 import { getPublishedArticles } from "../lib/publishedArticles";
 
-const ARTICLE_SLUGS = [
-  "what-bigs-1-5-million-raise-means-for-africa",
-  "scale-leadership-peter-nduati",
-  "climate-innovation-uzoma-ayogu",
-  "curiosity-to-inclusion-elly-savatia",
-  "navigating-borders-g-o-ouma",
-];
 const staticArticles = [
   ...newArticles,
-  ...ARTICLE_SLUGS.map(s => interviews.find(i => i.slug === s)).filter(Boolean),
+  ...INTERVIEW_ARTICLE_SLUGS.map(s => interviews.find(i => i.slug === s)).filter(Boolean),
 ];
 
 export default function Articles() {
@@ -35,11 +28,11 @@ export default function Articles() {
 
   useEffect(() => {
     let active = true;
-    getArticleViewCounts(staticArticles.map((item) => item.slug))
+    getArticleViewCounts([...publishedArticles, ...staticArticles].map((item) => item.slug))
       .then((counts) => { if (active) setViewCounts(counts); })
       .catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [publishedArticles]);
 
   return (
     <section className="gallery-articles">

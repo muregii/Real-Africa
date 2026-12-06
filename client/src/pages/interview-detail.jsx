@@ -59,16 +59,19 @@ const InterviewSelect = () => {
     return () => { active = false; };
   }, [slug, staticArticle, location.pathname]);
 
+  const isPublishedArticle = publishedArticle?.slug === slug;
+  const countsReads = location.pathname.startsWith("/articles/") && (ARTICLE_VIEW_SLUGS.includes(slug) || isPublishedArticle);
+
   useEffect(() => {
     let active = true;
     setViewCount(null);
-    if (location.pathname.startsWith("/articles/") && ARTICLE_VIEW_SLUGS.includes(slug)) {
+    if (countsReads) {
       recordArticleRead(slug)
         .then((count) => { if (active) setViewCount(count); })
         .catch(() => {});
     }
     return () => { active = false; };
-  }, [slug, location.pathname]);
+  }, [slug, countsReads]);
 
   if (!interview && (articleLoading || lookedUpSlug !== slug)) return <main className="interview-detail"><p role="status">Loading article…</p></main>;
 
@@ -118,7 +121,7 @@ const InterviewSelect = () => {
           <div className="interview-meta">
             <span className="interview-author">{interview.author}</span>
             <span className="interview-date">Posted on {interview.date}</span>
-            {location.pathname.startsWith("/articles/") && ARTICLE_VIEW_SLUGS.includes(slug) && (
+            {countsReads && (
               <ArticleReadCount count={viewCount} />
             )}
           </div>
